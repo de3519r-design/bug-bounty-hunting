@@ -398,6 +398,18 @@ nuclei) behind the scope gate with rate limits, writing to a
 timestamped dir under `~/workspace/bugbounty/runs/`; every other tool
 is run individually and deliberately.
 
+> **Post-P0 correction (2026-12-10, repo copy only):** the XEIRAN P0
+> hardening (see `~/workspace/xeiran/reports/P0-ACCEPTANCE-2026-12-10.md`)
+> changed hunt.sh after this skill was validated: katana was **removed
+> from the automated stages** (it hangs in this environment, XEIRAN
+> incident #7 — crawling is manual-only), the automated chain is now
+> subfinder → httpx → nuclei, execution requires `--program <id>` with a
+> verified per-program config and a XEIRAN permission-registry pass, and
+> tool rates are compensated to `cap − 3` after mock-server measurement
+> showed the raw limiters burst above program caps. The methodology in
+> this skill is unchanged; only the pipeline description above predates
+> the fix. The XEIRAN-registered canonical skill remains v2.0.0.
+
 | Tool | Module role |
 |---|---|
 | `subfinder` | §2 passive subdomain enumeration — default first step, passive sources only. |

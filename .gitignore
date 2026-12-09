@@ -1,0 +1,20 @@
+# Run outputs and working state — never commit these.
+runs/
+evidence/
+*.log
+
+# Credentials and secrets — never commit these.
+credentials*
+*.env
+.env*
+*.key
+*.pem
+
+# Research data (program scope captures, recon output, findings registries
+# with live program data) does not belong in this repository.
+research-data/
+findings-registry.json
+
+# Python noise
+__pycache__/
+*.pyc
