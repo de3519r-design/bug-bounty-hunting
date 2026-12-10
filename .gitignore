@@ -1,6 +1,6 @@
 # Run outputs and working state — never commit these.
-runs/
-evidence/
+/runs/
+/evidence/
 *.log
 
 # Credentials and secrets — never commit these.

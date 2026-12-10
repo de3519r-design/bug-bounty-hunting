@@ -1,0 +1,28 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Syntax checks
+        run: |
+          bash -n hunt.sh install.sh
+          python3 -m compileall -q core modules lib tools integrations scripts
+      - name: Unit tests (no external tools required)
+        run: |
+          python3 tests/unit/test_core.py
+          python3 tests/unit/test_modules.py
+          python3 tests/unit/test_validation.py
+          python3 tests/unit/test_evidence.py
+          python3 tests/integration/test_recon_mock.py
+          python3 tests/integration/test_db.py
+          python3 tests/security/test_gates.py
+          python3 tests/acceptance/test_workflow.py
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2

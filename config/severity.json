@@ -1,0 +1,17 @@
+{
+  "_about": "Severity tiers used by modules/reporting. Severity is justified per finding from demonstrated impact; never auto-assigned from a scanner label.",
+  "tiers": [
+    "critical",
+    "high",
+    "medium",
+    "low",
+    "informational"
+  ],
+  "guidance": {
+    "critical": "Demonstrated cross-tenant data access, auth bypass, or RCE-class impact, reproduced manually.",
+    "high": "Reproduced impact with meaningful data exposure or privilege gain.",
+    "medium": "Reproduced weakness with limited, bounded impact.",
+    "low": "Minor misconfiguration or information disclosure with no demonstrated chain.",
+    "informational": "Observation worth recording; no demonstrated impact."
+  }
+}

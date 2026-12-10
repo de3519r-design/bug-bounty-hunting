@@ -1,0 +1,13 @@
+{
+  "_about": "Structured logging defaults (core/logging_setup.py). JSON lines, size-capped, secrets redacted before write.",
+  "format": "jsonl",
+  "max_bytes": 1048576,
+  "redact_patterns": [
+    "password",
+    "token",
+    "cookie",
+    "authorization",
+    "api_key",
+    "secret"
+  ]
+}

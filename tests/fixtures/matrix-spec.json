@@ -1,0 +1,34 @@
+{
+  "roles": [
+    "admin",
+    "user"
+  ],
+  "actions": [
+    "read",
+    "delete"
+  ],
+  "grants": [
+    [
+      "admin",
+      "read"
+    ],
+    [
+      "admin",
+      "delete"
+    ],
+    [
+      "user",
+      "read"
+    ]
+  ],
+  "objects": [
+    {
+      "id": "obj1",
+      "owner": "alice"
+    }
+  ],
+  "accounts": [
+    "alice",
+    "bob"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "_about": "Framework-wide rate defaults. A program config's rate_limit_rps_per_host ALWAYS wins over these defaults; a null program cap fails closed for requesting stages (P0 gate).",
+  "default_rps_per_host": null,
+  "burst_compensation": 3,
+  "note": "Measured 2026-12-10: httpx/nuclei token buckets burst up to ~2x the configured rate; hunt.sh subtracts burst_compensation from the program cap before configuring tools. See docs/TEST-RESULTS.md and the P0 acceptance report."
+}

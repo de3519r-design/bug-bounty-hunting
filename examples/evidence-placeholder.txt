@@ -1,0 +1,9 @@
+EXAMPLE placeholder evidence file.
+
+In a real finding, this file would hold the sanitised evidence bundle for
+the finding: the minimal request/response pair, timestamps, and the canary
+object identifiers that prove the issue — with all credentials, tokens,
+cookies and third-party data removed before it is saved anywhere.
+
+This placeholder exists so that examples/finding.json points at a real file
+and the documented example flow (validate -> transition -> report) can run.

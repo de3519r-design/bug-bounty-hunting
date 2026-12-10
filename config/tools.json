@@ -1,0 +1,96 @@
+{
+  "_about": "Tool registry: binary name, classification (passive/active/local), sandbox status. Statuses are adapter-reported, measured 2026-12-10; see tools/adapters/.",
+  "tools_bin_dir": "~/workspace/bugbounty/tools/bin",
+  "tools": {
+    "subfinder": {
+      "binary": "subfinder",
+      "mode": "passive",
+      "status": "LIMITED",
+      "note": "Passive sources blocked by sandbox egress (XEIRAN incident #4); CT-log fallback used instead."
+    },
+    "httpx": {
+      "binary": "httpx",
+      "mode": "active",
+      "status": "WORKING",
+      "note": "Rate model measured in P0 suite; burst compensation required."
+    },
+    "katana": {
+      "binary": "katana",
+      "mode": "active",
+      "status": "UNAVAILABLE",
+      "note": "Hangs with zero requests even against localhost mock (XEIRAN incident #7). Removed from automated stages."
+    },
+    "nuclei": {
+      "binary": "nuclei",
+      "mode": "active",
+      "status": "LIMITED",
+      "note": "Binary works; 0 templates installed in sandbox, so template scans cannot run here."
+    },
+    "naabu": {
+      "binary": "naabu",
+      "mode": "active",
+      "status": "UNAVAILABLE",
+      "note": "Raw-socket port scanning not functional in this sandbox."
+    },
+    "ffuf": {
+      "binary": "ffuf",
+      "mode": "active",
+      "status": "WORKING",
+      "note": "Version verified; use only through the policy gate."
+    },
+    "dalfox": {
+      "binary": "dalfox",
+      "mode": "active",
+      "status": "WORKING",
+      "note": "Version verified; XSS scanner output is a lead, never a finding."
+    },
+    "sqlmap": {
+      "binary": "tools/sqlmap/sqlmap.py",
+      "mode": "active",
+      "status": "WORKING",
+      "note": "Ships as a python script, not a bin/ binary."
+    },
+    "gitleaks": {
+      "binary": "gitleaks",
+      "mode": "local",
+      "status": "WORKING",
+      "note": "Local secret scanning of files/repos."
+    },
+    "trufflehog": {
+      "binary": "trufflehog",
+      "mode": "local",
+      "status": "WORKING",
+      "note": "Local secret scanning."
+    },
+    "trivy": {
+      "binary": "trivy",
+      "mode": "local",
+      "status": "WORKING",
+      "note": "Local filesystem/image vulnerability scanning."
+    },
+    "amass": {
+      "binary": "amass",
+      "mode": "passive",
+      "status": "WORKING",
+      "note": "Passive enum subject to same egress limits as subfinder."
+    },
+    "kiterunner": {
+      "binary": "kr",
+      "mode": "active",
+      "status": "WORKING",
+      "note": "API route brute discovery; active \u2014 gate required."
+    },
+    "semgrep": {
+      "binary": "semgrep",
+      "mode": "local",
+      "status": "WORKING",
+      "note": "Local static analysis."
+    },
+    "wafw00f": {
+      "binary": "wafw00f",
+      "mode": "active",
+      "status": "WORKING",
+      "note": "Single-request WAF fingerprint per target by default."
+    }
+  }
+}

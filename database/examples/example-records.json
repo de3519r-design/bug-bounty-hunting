@@ -1,0 +1,10 @@
+[
+  {
+    "program": "example-program",
+    "asset": "api.example.com",
+    "title": "EXAMPLE finding record",
+    "classification": "BOLA",
+    "state": "HYPOTHESIS",
+    "scanner_only": false
+  }
+]

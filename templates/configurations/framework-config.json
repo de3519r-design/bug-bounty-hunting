@@ -1,0 +1,13 @@
+{
+  "_about": "Default runtime configuration for the bug-bounty-hunting framework. Loaded and validated by core/config.py. Override per-run with --config or BBH_CONFIG.",
+  "concurrency": 2,
+  "task_timeout_seconds": 300,
+  "retry_max_attempts": 3,
+  "retry_backoff_seconds": 2.0,
+  "log_level": "INFO",
+  "log_max_bytes": 1048576,
+  "data_dir": "data",
+  "evidence_dir": "data/evidence",
+  "require_policy_gate_for_active": true,
+  "user_agent": null
+}
