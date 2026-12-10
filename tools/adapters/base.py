@@ -12,10 +12,10 @@ from core.exceptions import PolicyDenied, ToolUnavailable
 DEFAULT_BIN_DIR = os.path.expanduser("~/workspace/bugbounty/tools/bin")
 
 KNOWN_LIMITS = {
-    "katana": ("UNAVAILABLE", "Hangs with zero requests even against a localhost mock (XEIRAN incident #7); excluded from automated stages."),
-    "naabu": ("UNAVAILABLE", "Raw-socket scanning is not functional in this sandbox."),
-    "subfinder": ("LIMITED", "Passive sources blocked by sandbox egress (XEIRAN incident #4); CT-log fallback is used for real recon."),
-    "nuclei": ("LIMITED", "Binary verified; zero templates installed in this sandbox, so template scans cannot run here."),
+    "katana": ("UNAVAILABLE", "Re-verified 2026-12-10: 40s run against a verified-live localhost mock produced 0 URLs and no output (XEIRAN incident #7); excluded from automated stages."),
+    "naabu": ("UNAVAILABLE", "Re-verified 2026-12-10: connect scan (-s c) against a verified-live localhost port produced no output in 30s; port scanning is not functional in this sandbox."),
+    "subfinder": ("LIMITED", "Re-verified 2026-12-10: run for example.com completes in ~12ms with 0 results — passive sources unreachable through sandbox egress (XEIRAN incident #4); CT-log fallback is used for real recon."),
+    "nuclei": ("LIMITED", "Re-verified 2026-12-10: binary healthy and the official -update-templates flow reaches the version check (latest v10.5.4) but delivers 0 template files through this egress; no release asset exists for the templates repo. Template scans cannot run here."),
 }
 
 class BaseAdapter:

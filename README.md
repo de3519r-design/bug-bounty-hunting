@@ -22,12 +22,30 @@ technique passes a policy gate first; the default answer is **DENIED**.
   normalisation/dedupe, JS endpoint extraction, scope matching.
   (`modules/reconnaissance`)
 - **API research** — OpenAPI parsing, endpoint inventory, auth-scheme
-  analysis, BOLA candidate selection. (`modules/api_research`)
+  analysis, BOLA candidate selection; v1.1.0 adds spec version diffing,
+  endpoint relationships, parameter classification, authorization
+  boundary matrices, mass-assignment candidates and prioritisation.
+  (`modules/api_research`)
+- **GraphQL engine** — introspection parsing, schema and operation
+  inventory, sensitive-field identification, query depth/complexity
+  analysis, error-payload review, authorization test-case generation.
+  (`modules/graphql`)
 - **AuthN/AuthZ research** — JWT configuration analysis (no cracking),
   OAuth/reset checklists, role & ownership matrices, cross-account test
-  cases for program-issued accounts only. (`modules/authz`)
+  cases for program-issued accounts only; v1.1.0 adds IDOR/BFLA case
+  generation, tenant-isolation cases and session-state review.
+  (`modules/authz`)
 - **Business-logic framework** — workflow/state modelling, illegal
-  transition enumeration, hypothesis tracking. (`modules/business_logic`)
+  transition enumeration, hypothesis tracking; v1.1.0 derives
+  sequence-bypass cases from the state model and generates cross-account
+  workflow scenarios. (`modules/business_logic`)
+- **Correlation engine** — relates findings (shared asset, endpoint,
+  auth dependency, declared chains), suppresses duplicates and drafts
+  attack-path hypotheses. It never assigns or raises severity, and its
+  confidence is capped without human validation. (`modules/correlation`)
+- **Research dashboard** — optional local read-only dashboard over the
+  XEIRAN research DB (127.0.0.1, token-gated, column-whitelisted).
+  The CLI stays primary. (`dashboard/`)
 - **Vulnerability analysis** — analysis-form modules for the standard web
   categories on data the researcher already holds; no destructive payloads.
   (`modules/vuln_analysis`)

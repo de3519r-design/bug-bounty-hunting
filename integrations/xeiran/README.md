@@ -18,7 +18,8 @@ it at four real points:
 
 The `bbx` CLI (`integrations/xeiran/bbx.py`) exposes the operator surface:
 doctor, programs list, scope check, tools check, recon plan, research
-status, findings list, finding validate, report generate, tests run.
+status, research summary, plan program, findings list, finding validate,
+report generate, tests run.
 `research status` is adapter-thin (a typed pass-through to the XEIRAN CLI);
 the rest are full implementations in this repo.
 

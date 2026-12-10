@@ -1,6 +1,6 @@
 ---
 name: bug-bounty-hunting
-version: 2.0.0
+version: 2.1.0
 last_validated: 2026-12-10
 description: "Advanced Critical Vulnerability Research framework (v2.0.0) for scope-gated bug bounty hunting with the vetted local toolset (ProjectDiscovery suite, ffuf, dalfox, sqlmap, gitleaks, trufflehog, trivy, amass, kiterunner, semgrep, wafw00f). Use BEFORE any recon or testing against a HackerOne/Bugcrowd/Intigriti/self-hosted program: it forces the scope-and-automation-policy gate first, runs passive recon before active checks, treats all scanner output as unverified leads, prioritises Critical-impact research (auth bypass, account takeover, broken access control, privilege escalation, BOLA/IDOR, RCE, SSRF, chained vulnerabilities), tracks coverage/findings/permissions through XEIRAN, and encodes the standing rules (Agoda prohibits automated scanning; the assistant drafts reports in English and the user submits personally). Companion skill: critical-vulnerability-hunting (~/workspace/custom-skills/critical-vulnerability-hunting/SKILL.md)."
 ---
@@ -201,6 +201,11 @@ inconsistencies.
 Query/mutation authorisation, object-level access, sensitive fields,
 introspection configuration, excessive data exposure, resolver-level
 authorisation consistency.
+
+Tooling: `modules/graphql` in the framework repo analyses introspection
+responses and query documents offline and generates the authorisation
+test cases; `modules/correlation` relates any resulting findings
+without ever raising severity on its own.
 
 **No resource-exhaustion or load testing. Ever.**
 

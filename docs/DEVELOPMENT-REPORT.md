@@ -59,3 +59,44 @@ UPLOAD-MANIFEST.md (sha256 per file). It has NOT been pushed by this build;
 publication uses the established browser-upload route. No research data,
 host inventories, credentials, or DB files are in the tree (data/ and
 backups/ are git-ignored and were removed from staging).
+
+---
+
+# v2.2.0 depth build — 2026-12-10
+
+Baseline first: the v2.1.0 suite was re-run before any change and
+reproduced exactly (107 PASS). New work, all fixture/localhost-only:
+
+- **modules/graphql** (new): introspection parsing, operation inventory,
+  sensitive fields, query depth/complexity with fragment handling,
+  error review, authorization test-case generation — 21 tests.
+- **modules/api_research 1.1.0**: detailed parsing, spec diff, endpoint
+  relationships, parameter classification, boundary matrix,
+  mass-assignment candidates, prioritisation, doc rendering — 14 tests.
+- **modules/authz 1.1.0 + business_logic 1.1.0**: IDOR/BFLA/tenant/
+  session/ownership-transition cases; sequence-bypass derivation and
+  cross-account scenarios — 13 tests.
+- **modules/correlation** (new): relationship graph, clusters, dedupe,
+  chain hypotheses with a tested no-severity guarantee and capped
+  confidence — 13 tests.
+- **dashboard/** (new): read-only, token-gated, column-whitelisted local
+  dashboard over the XEIRAN DB — 11 tests, including a seeded-secret
+  non-rendering proof.
+- **bbx**: `plan program` (dependency-ordered, gate-annotated, refuses
+  unverified programs with exit 2) and `research summary` — 8 tests,
+  plus live runs against the real Acronis config.
+- **Scripts**: all 53 now covered by tests/unit/test_scripts.py.
+- **Adapters**: katana/naabu/subfinder/nuclei re-verified with fresh
+  localhost evidence; statuses unchanged, reasons sharpened in
+  tools/adapters/base.py. Health: 11 PASS / 2 LIMITED / 2 UNAVAILABLE.
+
+Five defects were found and fixed during the build (GraphQL regex
+literal, endpoint-relationship classification, correlation chain
+maximality, a dashboard test artifact, and one documented exit-code
+exception) — details in TEST-RESULTS.md.
+
+Final suite: 17 suites, **192 PASS, 0 failures**. Publication: committed
+locally and pushed via the GitHub Git Data API route; remote head and
+file count verified after the push (see the release summary in the
+session report — the docs set records the pre-push state by design, and
+the CHANGELOG carries the version).

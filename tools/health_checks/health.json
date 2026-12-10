@@ -1,0 +1,84 @@
+{
+  "results": [
+    {
+      "tool": "nuclei",
+      "status": "LIMITED",
+      "detail": "[\u001b[34mINF\u001b[0m] Nuclei Engine Version: v3.11.1; local templates installed: 0 (no template pack \u2014 template scans unavailable offline)"
+    },
+    {
+      "tool": "subfinder",
+      "status": "LIMITED",
+      "detail": "[\u001b[34mINF\u001b[0m] Current Version: v2.17.0; live enumeration returns zero results in this sandbox (egress blocks its sources, XEIRAN incident #4)"
+    },
+    {
+      "tool": "httpx",
+      "status": "PASS",
+      "detail": "__    __  __       _  __; local mock probe: http://127.0.0.1:36437 [\u001b[32m200\u001b[0m]"
+    },
+    {
+      "tool": "katana",
+      "status": "UNAVAILABLE",
+      "detail": "crawl capability hangs in this sandbox with zero output (XEIRAN incident #7); version command verified at install time (v1.9.0). Not forced."
+    },
+    {
+      "tool": "naabu",
+      "status": "UNAVAILABLE",
+      "detail": "__; localhost scan probe hangs in this sandbox (diagnosed with -duc/-timeout/-retries, >45 s, no output); version verified, scanning not forced"
+    },
+    {
+      "tool": "ffuf",
+      "status": "PASS",
+      "detail": "ffuf version: 2.3.0; local mock fuzz probe found 'index': True"
+    },
+    {
+      "tool": "dalfox",
+      "status": "PASS",
+      "detail": "\u2591\u2588\u2588\u2588\u2588\u2588\u2593          \u2591\u2588\u2588\u2588\u2588\u2592       \u2591         Dalfox v3.3.0"
+    },
+    {
+      "tool": "sqlmap",
+      "status": "PASS",
+      "detail": "1.10.12.28#dev"
+    },
+    {
+      "tool": "gitleaks",
+      "status": "PASS",
+      "detail": "8.30.1; fixture probe detected planted fabricated AWS-style key: True"
+    },
+    {
+      "tool": "trufflehog",
+      "status": "PASS",
+      "detail": "trufflehog 3.100.1; fixture probe detected planted fabricated GitHub token: True"
+    },
+    {
+      "tool": "trivy",
+      "status": "PASS",
+      "detail": "Version: 0.77.0"
+    },
+    {
+      "tool": "amass",
+      "status": "PASS",
+      "detail": "v5.1.3"
+    },
+    {
+      "tool": "kiterunner",
+      "status": "PASS",
+      "detail": "kite is a context based webscanner that uses common"
+    },
+    {
+      "tool": "semgrep",
+      "status": "PASS",
+      "detail": "1.188.0; fixture rule probe matched eval(): True"
+    },
+    {
+      "tool": "wafw00f",
+      "status": "PASS",
+      "detail": "?              ,.   (   .      )        .      \""
+    }
+  ],
+  "summary": {
+    "LIMITED": 2,
+    "PASS": 11,
+    "UNAVAILABLE": 2
+  }
+}

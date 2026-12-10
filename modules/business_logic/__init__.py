@@ -4,7 +4,7 @@ payments, or production data changes are performed by this module.
 """
 import json
 
-MODULE = {"name": "business_logic", "version": "1.0.0",
+MODULE = {"name": "business_logic", "version": "1.1.0",
           "techniques": ["manual research"],
           "mode": "local",
           "permission": "Model/mock analysis needs no gate; exercising a live workflow needs a GatePass and test accounts.",
@@ -65,3 +65,73 @@ REVIEW_AREAS = [
     "multi-step operations resumable out of order or replayed",
     "race conditions on balance/quota mutations (hypothesis only; test within program limits)",
 ]
+
+# ---------------------------------------------------------------------------
+# v1.1.0 additions: sequence-bypass derivation from the state model and
+# cross-account workflow scenarios. Model-level analysis only.
+# ---------------------------------------------------------------------------
+
+def sequence_bypass_cases(workflow, roles):
+    """Derive step-skipping cases from a Workflow: a case exists where a
+    role can legally make a LATE transition but reaching that state is
+    supposed to require earlier steps — i.e. the direct edge (from, to) is
+    illegal for the role while a longer allowed path exists. Each case asks
+    the tester to attempt the direct transition out of order."""
+    from collections import deque
+    cases = []
+    allowed = {(f, t): r for (f, t, r) in workflow.transitions}
+    for role in roles:
+        edges = {(f, t) for (f, t, r) in workflow.transitions if r == role}
+        # shortest allowed path length between every pair for this role
+        def path_len(src, dst):
+            seen, queue = {src}, deque([(src, 0)])
+            while queue:
+                node, d = queue.popleft()
+                if node == dst:
+                    return d
+                for (f, t) in edges:
+                    if f == node and t not in seen:
+                        seen.add(t)
+                        queue.append((t, d + 1))
+            return None
+        for frm in workflow.states:
+            for to in workflow.states:
+                if frm == to or (frm, to) in edges:
+                    continue
+                plen = path_len(frm, to)
+                if plen and plen >= 2:
+                    cases.append({"workflow": workflow.name, "role": role,
+                                  "from": frm, "to": to,
+                                  "allowed_path_length": plen,
+                                  "case": "attempt-direct-transition",
+                                  "expected": "REJECTED: state must be "
+                                              "reached through the %d-step "
+                                              "path" % plen,
+                                  "data": "canary-only"})
+    return cases
+
+
+def cross_account_scenarios(workflow_name, accounts=("alice", "bob")):
+    """Standard two-account interference scenarios for a multi-step
+    workflow. Scenarios are review tasks on canary data only."""
+    a, b = (list(accounts) + ["alice", "bob"])[:2]
+    descriptions = {
+        "mid-flow-takeover":
+            "%s starts the workflow; %s attempts to view or continue "
+            "%s's in-progress instance" % (a, b, a),
+        "completion-by-other":
+            "%s performs all steps but the last; %s attempts the final "
+            "transition" % (a, b),
+        "shared-resource-contention":
+            "both accounts act on the same canary object in the same step "
+            "window; totals and state must stay consistent",
+        "transfer-race":
+            "%s transfers the canary object to %s while %s has a workflow "
+            "step in flight on it" % (a, b, a),
+    }
+    return [{"workflow": workflow_name, "case": name,
+             "description": desc, "actors": [a, b],
+             "expected": "each account can only affect its own workflow "
+                         "instances",
+             "data": "canary-only"}
+            for name, desc in descriptions.items()]

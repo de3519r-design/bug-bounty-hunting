@@ -16,3 +16,12 @@ program-issued test accounts and canary data (see modules/authz).
 **Tests.** `tests/unit/test_modules.py` with the fixture spec in
 `tests/fixtures/openapi.json`; mock-API acceptance in
 `tests/acceptance/test_workflow.py`.
+
+**v1.1.0 additions.** Detailed parsing (`parse_openapi_detailed`), spec
+version diffing (`diff_openapi`), endpoint relationships, parameter
+classification, the authorization boundary matrix, mass-assignment
+candidates, endpoint prioritisation and Markdown doc rendering
+(`render_api_docs`). GraphQL work lives in `modules/graphql`; the legacy
+`graphql_endpoint_hint` helper remains for compatibility. Tests:
+`tests/unit/test_api_research.py` with `tests/fixtures/openapi.json` and
+`tests/fixtures/openapi-v2.json`.

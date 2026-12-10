@@ -7,7 +7,7 @@ test-case generation for use with program-issued test accounts only.
 """
 import base64, json, time
 
-MODULE = {"name": "authz", "version": "1.0.0",
+MODULE = {"name": "authz", "version": "1.1.0",
           "techniques": ["authentication testing"],
           "mode": "active",
           "permission": "Authentication testing is PROHIBITED for some programs (see their config) and requires a GatePass plus program-issued test accounts. Analysis helpers here are offline.",
@@ -94,3 +94,127 @@ RESET_REVIEW = [
     "host-header / parameter injection cannot poison the reset link",
     "rate limiting exists on reset requests (verified within program limits)",
 ]
+
+# ---------------------------------------------------------------------------
+# v1.1.0 additions: structured test-case generation for REST surfaces,
+# tenant isolation, session-state review and ownership transitions.
+# Every case is a task for program-issued test accounts and canary objects.
+# ---------------------------------------------------------------------------
+
+CANARY_RULE = ("Use only canary objects created by the test accounts "
+               "themselves. Stop immediately if any response contains data "
+               "that belongs to a real third party.")
+
+_IDOR_WRITE_METHODS = ("POST", "PUT", "PATCH", "DELETE")
+
+
+def idor_test_cases(inventory, accounts=("alice", "bob")):
+    """Cross-account cases for inventory endpoints carrying object
+    identifiers. GET endpoints get a read case; write methods get a modify
+    case. `inventory` entries follow modules.api_research.parse_openapi."""
+    import re as _re
+    cases = []
+    a, b = (list(accounts) + ["alice", "bob"])[:2]
+    for e in inventory:
+        params = list(e.get("parameters") or [])
+        params += _re.findall(r"\{(\w+)\}", e.get("path", ""))
+        obj = [p for p in params
+               if p and (p.endswith("_id") or p in
+                         ("id", "userId", "user_id", "uuid"))]
+        if not obj:
+            continue
+        kind = "modify" if e["method"] in _IDOR_WRITE_METHODS else "read"
+        cases.append({"endpoint": "%s %s" % (e["method"], e["path"]),
+                      "case": "cross-account-%s" % kind,
+                      "actor": b, "object_owner": a,
+                      "object_parameters": sorted(set(obj)),
+                      "expected": "DENIED",
+                      "data": "canary-only", "stop_rule": CANARY_RULE})
+    return cases
+
+
+_ADMIN_SEGMENTS = ("admin", "manage", "internal", "moderate", "staff")
+
+
+def bfla_cases(inventory, low_role="member"):
+    """Function-level cases: state-changing or admin-shaped endpoints a
+    low-privilege role should not be able to invoke."""
+    cases = []
+    for e in inventory:
+        segments = [s for s in e["path"].split("/") if s]
+        admin_shaped = any(s in _ADMIN_SEGMENTS for s in segments)
+        if e["method"] in _IDOR_WRITE_METHODS and (admin_shaped or e["method"] == "DELETE"):
+            cases.append({"endpoint": "%s %s" % (e["method"], e["path"]),
+                          "case": "low-privilege-function-access",
+                          "actor_role": low_role,
+                          "expected": "DENIED",
+                          "basis": "admin-shaped path" if admin_shaped
+                                   else "destructive method",
+                          "data": "canary-only", "stop_rule": CANARY_RULE})
+    return cases
+
+
+def tenant_isolation_cases(objects):
+    """objects: [{id, tenant}]. One case per object asking whether an
+    account from a DIFFERENT tenant can reach it."""
+    tenants = sorted({o["tenant"] for o in objects})
+    cases = []
+    for obj in objects:
+        for t in tenants:
+            if t != obj["tenant"]:
+                cases.append({"object": obj["id"], "object_tenant": obj["tenant"],
+                              "actor_tenant": t, "expected": "DENIED",
+                              "case": "cross-tenant-access",
+                              "data": "canary-only", "stop_rule": CANARY_RULE})
+    return cases
+
+
+def session_state_review(sessions):
+    """Review session metadata the researcher legitimately holds (their own
+    test accounts). Records: {label, created, last_seen, expires,
+    ip_changes, ua_changes, survives_password_change}. Timestamps are epoch
+    seconds. Returns review notes, never session material."""
+    notes = []
+    for s in sessions:
+        label = s.get("label", "?")
+        if s.get("survives_password_change"):
+            notes.append({"session": label, "check": "survives-password-change",
+                          "detail": "session stayed valid after a password "
+                                    "change; confirm this is intended"})
+        if "expires" not in s or s.get("expires") is None:
+            notes.append({"session": label, "check": "no-expiry-recorded",
+                          "detail": "no expiry on record for this session"})
+        elif s.get("created") is not None and \
+                s["expires"] - s["created"] > 86400 * 30:
+            notes.append({"session": label, "check": "long-lived-session",
+                          "detail": "lifetime over 30 days"})
+        if (s.get("ip_changes") or 0) > 3:
+            notes.append({"session": label, "check": "many-ip-changes",
+                          "detail": "%d IP changes in one session"
+                                    % s["ip_changes"]})
+        if (s.get("ua_changes") or 0) > 2:
+            notes.append({"session": label, "check": "many-ua-changes",
+                          "detail": "%d user-agent changes in one session"
+                                    % s["ua_changes"]})
+    return notes
+
+
+def ownership_transition_cases(transfers):
+    """transfers: [{object, from_owner, to_owner, consent_recorded}].
+    Generates the two checks every transfer needs — consent on record and
+    the previous owner losing access — plus a note when consent is absent."""
+    cases, notes = [], []
+    for t in transfers:
+        cases.append({"object": t["object"], "case": "previous-owner-access",
+                      "actor": t["from_owner"], "expected": "DENIED",
+                      "detail": "after transfer to %s, the previous owner "
+                                "must lose read and modify access"
+                                % t["to_owner"],
+                      "data": "canary-only", "stop_rule": CANARY_RULE})
+        if not t.get("consent_recorded"):
+            notes.append({"object": t["object"],
+                          "check": "transfer-without-recorded-consent",
+                          "detail": "no consent step on record for transfer "
+                                    "from %s to %s"
+                                    % (t["from_owner"], t["to_owner"])})
+    return {"cases": cases, "notes": notes}
